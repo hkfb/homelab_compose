@@ -41,3 +41,12 @@ services:
       - /dev/apex_1:/dev/apex_1
       - /dev/apex_2:/dev/apex_2
       - /dev/apex_3:/dev/apex_3
+
+  zigbee2mqtt:
+    # Zigbee USB dongle passthrough
+    devices:
+      - /dev/serial/by-id/usb-ITEAD_SONOFF_Zigbee_3.0_USB_Dongle_Plus_V2_20240319162133-if00-port0:/dev/ttyACM0
+    ports:
+      - 127.0.0.1:8080:8080
+    environment:
+      - TZ=Europe/Oslo

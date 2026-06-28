@@ -5,4 +5,5 @@ include:
   - ./ollama/compose.yaml
   - ./opencode/compose.yaml
   - ./frigate/compose.yaml
+  - ./zigbee2mqtt/compose.yaml
   - ./open-webui/compose.yaml
