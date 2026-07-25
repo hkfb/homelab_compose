@@ -11,16 +11,31 @@ networks:
         - subnet: 172.25.0.0/24
 
 services:
+  # Traefik static IP on the homelab network.
+  # Apache on the host forwards traffic to this address on port 80.
+  traefik:
+    networks:
+      default:
+        ipv4_address: 172.25.0.2
+
   homeassistant:
     # Add volume mounts and device mappings
     volumes:
       - /home/user/Pictures:/media/photo/:ro
     devices:
       - /dev/serial/by-id/usb-...-port0:/dev/ttyUSB0
+    # Override hostname for your domain
+    labels:
+      - "traefik.http.routers.homeassistant.rule=Host(`homeassistant.homelab.example.com`)"
 
   # Use host Redis and Postgres services
   n8n:
     depends_on: !reset []
+    # Traefik labels for reverse proxy routing
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.n8n.rule=Host(`n8n.homelab.example.com`)"
+      - "traefik.http.services.n8n.loadbalancer.server.port=5678"
   n8n-uv:
     depends_on: !reset []
 
@@ -41,6 +56,9 @@ services:
       - /dev/apex_1:/dev/apex_1
       - /dev/apex_2:/dev/apex_2
       - /dev/apex_3:/dev/apex_3
+    # Override hostname for your domain
+    labels:
+      - "traefik.http.routers.frigate.rule=Host(`frigate.homelab.example.com`)"
 
   zigbee2mqtt:
     # Zigbee USB dongle passthrough
@@ -50,3 +68,18 @@ services:
       - 127.0.0.1:8080:8080
     environment:
       - TZ=Europe/Oslo
+    # Override hostname for your domain
+    labels:
+      - "traefik.http.routers.zigbee2mqtt.rule=Host(`zigbee2mqtt.homelab.example.com`)"
+
+  # Override hostname for your domain
+  esphome:
+    labels:
+      - "traefik.http.routers.esphome.rule=Host(`esphome.homelab.example.com`)"
+
+  # Open WebUI labels for reverse proxy routing
+  openwebui:
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.open-webui.rule=Host(`open-webui.homelab.example.com`)"
+      - "traefik.http.services.open-webui.loadbalancer.server.port=8080"

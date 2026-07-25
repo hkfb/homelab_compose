@@ -16,6 +16,10 @@ services:
       - /dev/dri:/dev/dri
     cap_add:
       - CAP_PERFMON
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.frigate.rule=Host(`frigate`)"
+      - "traefik.http.services.frigate.loadbalancer.server.port=5000"
 
 volumes:
   frigate_config:

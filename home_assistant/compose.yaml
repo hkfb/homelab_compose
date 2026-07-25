@@ -7,6 +7,10 @@ services:
     ports:
       - 127.0.0.1:8123:8123
     user: root
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.homeassistant.rule=Host(`homeassistant`)"
+      - "traefik.http.services.homeassistant.loadbalancer.server.port=8123"
 
   wyoming-whisper:
     image: rhasspy/wyoming-whisper
@@ -31,4 +35,8 @@ services:
     #devices:
       #- ${ESPHOME_USB_DEVICE}
     restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.esphome.rule=Host(`esphome`)"
+      - "traefik.http.services.esphome.loadbalancer.server.port=6052"
 
