@@ -12,11 +12,17 @@ networks:
 
 services:
   # Traefik static IP on the homelab network.
-  # Apache on the host forwards traffic to this address on port 80.
   traefik:
     networks:
       default:
         ipv4_address: 172.25.0.2
+    # Enable the Traefik dashboard on :8080 inside the container.
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --entrypoints.web.address=:80
+      - --api.dashboard=true
+      - --api.insecure=true
 
   homeassistant:
     # Add volume mounts and device mappings
