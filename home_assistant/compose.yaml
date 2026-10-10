@@ -6,9 +6,9 @@ services:
       - /etc/localtime:/etc/localtime:ro
     user: root
     labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.homeassistant.rule=Host(`homeassistant`)"
-      - "traefik.http.services.homeassistant.loadbalancer.server.port=8123"
+      traefik.enable: "true"
+      traefik.http.routers.homeassistant.rule: "Host(`homeassistant`)"
+      traefik.http.services.homeassistant.loadbalancer.server.port: "8123"
 
   wyoming-whisper:
     image: rhasspy/wyoming-whisper
