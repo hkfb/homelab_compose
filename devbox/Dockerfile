@@ -119,12 +119,12 @@ RUN /home/node/.local/bin/playwright install --with-deps chromium \
 RUN git config --system safe.directory '*' \
  && git lfs install --system \
  && printf '%s\n' \
-      '# agent-devbox shell environment' \
+      '# devbox shell environment' \
       '[ -d "$HOME/.local/bin" ] && PATH="$HOME/.local/bin:$PATH"' \
       'export PATH' \
       'command -v shopt >/dev/null 2>&1 && shopt -s histappend cmdhist' \
       'true' \
-      > /etc/profile.d/agent-devbox.sh \
+      > /etc/profile.d/devbox.sh \
  && mkdir -p /workspace \
  && chown node:node /workspace
 

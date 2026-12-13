@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# smoke - sanity checks for the agent-devbox image.
+# smoke - sanity checks for the devbox image.
 #
 # Run inside the container:
-#   docker run --rm agent-devbox smoke
+#   docker run --rm homelab_compose:devbox smoke
 # With the docker-in-docker test (requires --privileged):
-#   docker run --rm --privileged -e SMOKE_DIND=1 agent-devbox smoke
+#   docker run --rm --privileged -e SMOKE_DIND=1 homelab_compose:devbox smoke
 set -euo pipefail
 
 pass=0
@@ -101,7 +101,7 @@ if [[ "${SMOKE_DIND:-0}" == "1" ]]; then
   printf 'ok\n' >"${ctx}/marker"
   printf 'FROM scratch\nCOPY marker /marker\n' >"${ctx}/Dockerfile"
   run_check "start-dind + docker build (FROM scratch)" \
-    start-dind docker build -t agent-devbox-smoke "${ctx}"
+    start-dind docker build -t devbox-smoke "${ctx}"
   sudo -n pkill dockerd 2>/dev/null || true
 else
   echo "skipped (set SMOKE_DIND=1 and run with --privileged to enable)"

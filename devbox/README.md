@@ -6,9 +6,6 @@ Python (`uv`/`ruff`), Rust, `gh`, Docker-in-docker, Playwright and Debian
 Chromium, plus common CLI tools (`ripgrep`, `fd`, `fzf`, `jq`, `yq`, `nvim`,
 `tmux`, language servers).
 
-The agent layer (`opencode`) is built separately on top of
-`homelab_compose:devbox` in the `agent-devbox` project.
-
 Not routed through Traefik — it is not a web service.
 
 ## Usage

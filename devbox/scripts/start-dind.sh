@@ -3,7 +3,7 @@
 # (or an interactive login shell) once the daemon is ready.
 #
 # Usage:
-#   docker run --privileged agent-devbox start-dind [command] [args...]
+#   docker run --privileged homelab_compose:devbox start-dind [command] [args...]
 #
 # Environment:
 #   DIND_STORAGE_DRIVER  Storage driver (default: auto-detect - overlay2 when
