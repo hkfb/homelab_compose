@@ -1,0 +1,7 @@
+services:
+  devbox:
+    build: .
+    image: homelab_compose:devbox
+    restart: unless-stopped
+    command: ["sleep", "infinity"]
+    shm_size: 2gb

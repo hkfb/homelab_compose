@@ -1,0 +1,39 @@
+name: devbox
+
+on:
+  push:
+    paths:
+      - devbox/**
+      - .github/workflows/devbox.yml
+  pull_request:
+    paths:
+      - devbox/**
+      - .github/workflows/devbox.yml
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: hadolint
+        uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: devbox/Dockerfile
+          ignore: DL3008 DL3016 DL3059
+          failure-threshold: warning
+      - name: shellcheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck
+          shellcheck devbox/scripts/*.sh
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t homelab_compose:devbox devbox
+      - name: Smoke test
+        run: >
+          docker run --rm --privileged --shm-size=2g
+          -e SMOKE_DIND=1 homelab_compose:devbox smoke

@@ -53,6 +53,18 @@ services:
       - /home/user/opencode_workspace:/home/user/opencode_workspace:rw
       - /home/user/.config/opencode/opencode.json:/home/opencode/.config/opencode/opencode.json:rw
 
+  devbox:
+    # Mount projects into the container
+    volumes:
+      - /home/user/opencode_workspace:/workspace
+      # Persist docker-in-docker storage (add a top-level `volumes: devbox_docker:`)
+      # - devbox_docker:/var/lib/docker
+    # Docker-in-docker: start dockerd before idling
+    privileged: true
+    command: ["start-dind", "sleep", "infinity"]
+    environment:
+      - GH_TOKEN=${GH_TOKEN:-}
+
   frigate:
     # Local bind mounts for config and media (overrides named volume)
     volumes:
