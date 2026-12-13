@@ -26,6 +26,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y shellcheck
           shellcheck devbox/scripts/*.sh
+          shellcheck -s bash devbox/env.sh devbox/devbox.sh
 
   build:
     runs-on: ubuntu-latest

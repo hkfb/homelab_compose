@@ -19,6 +19,30 @@ docker compose exec devbox bash
 The container idles with `sleep infinity`; the override enables
 docker-in-docker by starting `dockerd` via `start-dind` before idling.
 
+## One-off commands
+
+Source the helper in Bash or Zsh, then run commands from any project directory:
+
+```shell
+source devbox/env.sh
+cd /path/to/project
+devbox nvim some/file.txt
+devbox bash -c 'node --version && uv --version'
+devbox  # interactive Bash
+```
+
+Alternatively, run the executable without sourcing it:
+
+```shell
+./devbox/devbox.sh nvim some/file.txt
+./devbox/devbox.sh bash -c 'node --version && uv --version'
+```
+
+Both forms mount the current directory at `/workspace`. Set `DEVBOX_WORKSPACE`
+to an absolute path to mount a different directory. They create a temporary
+container and replace the service command; other Compose settings, including
+privileged mode if enabled in an override, still apply.
+
 ## Smoke test
 
 ```shell
