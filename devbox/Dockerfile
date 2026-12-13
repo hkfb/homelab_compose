@@ -83,10 +83,36 @@ RUN install -m0755 -d /etc/apt/keyrings \
       containerd.io \
       docker-buildx-plugin \
       docker-compose-plugin \
+      crun \
+      fuse-overlayfs \
+      passt \
+      podman \
+      slirp4netns \
+      uidmap \
  && rm -f /usr/sbin/policy-rc.d \
  && rm -rf /var/lib/apt/lists/* \
  && groupadd -f -r docker \
  && usermod -aG docker node
+
+# Preserve existing node mappings, allocating unused ranges when needed.
+COPY scripts/subid-range.awk /tmp/subid-range.awk
+RUN set -e; for kind in uid gid; do \
+      file="/etc/sub${kind}"; \
+      touch "$file"; \
+      if [[ "$kind" == uid ]]; then accounts=/etc/passwd; else accounts=/etc/group; fi; \
+      start="$(awk -v node_id="$(id -u node)" -f /tmp/subid-range.awk "$file" "$accounts")"; \
+      if [[ "$start" != existing ]]; then \
+        if [[ "$kind" == uid ]]; then \
+          usermod --add-subuids "$start-$((start + 65535))" node; \
+        else \
+          usermod --add-subgids "$start-$((start + 65535))" node; \
+        fi; \
+      fi; \
+    done; \
+    rm /tmp/subid-range.awk; \
+    install -d -o node -g node /home/node/.config /home/node/.config/containers; \
+    printf '[storage]\ndriver = "vfs"\n' > /home/node/.config/containers/storage.conf; \
+    chown node:node /home/node/.config/containers/storage.conf
 
 # npm globals land in the node user's home so agents can install their own too
 # hadolint ignore=DL3016

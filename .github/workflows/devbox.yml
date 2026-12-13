@@ -27,6 +27,8 @@ jobs:
           sudo apt-get install -y shellcheck
           shellcheck devbox/scripts/*.sh
           shellcheck -s bash devbox/env.sh devbox/devbox.sh
+          shellcheck devbox/tests/*.sh
+          bash devbox/tests/subid-range.sh
 
   build:
     runs-on: ubuntu-latest
@@ -37,4 +39,4 @@ jobs:
       - name: Smoke test
         run: >
           docker run --rm --privileged --shm-size=2g
-          -e SMOKE_DIND=1 homelab_compose:devbox smoke
+          -e SMOKE_DIND=1 -e SMOKE_PODMAN=1 homelab_compose:devbox smoke

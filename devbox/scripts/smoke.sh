@@ -5,6 +5,8 @@
 #   docker run --rm homelab_compose:devbox smoke
 # With the docker-in-docker test (requires --privileged):
 #   docker run --rm --privileged -e SMOKE_DIND=1 homelab_compose:devbox smoke
+# With the rootless Podman test (requires --privileged and registry access):
+#   docker run --rm --privileged -e SMOKE_PODMAN=1 homelab_compose:devbox smoke
 set -euo pipefail
 
 pass=0
@@ -59,6 +61,7 @@ run_check "rust-analyzer" rust-analyzer --version
 run_check "playwright" playwright --version
 run_check "chromium" chromium --version
 run_check "chromedriver" chromedriver --version
+run_check "podman" podman --version
 run_check "docker" docker --version
 run_check "docker compose" docker compose version
 run_check "docker buildx" docker buildx version
@@ -106,6 +109,30 @@ if [[ "${SMOKE_DIND:-0}" == "1" ]]; then
   sudo -n pkill dockerd 2>/dev/null || true
 else
   echo "skipped (set SMOKE_DIND=1 and run with --privileged to enable)"
+fi
+
+echo
+echo "== rootless podman =="
+if [[ "${SMOKE_PODMAN:-0}" == "1" ]]; then
+  smoke_podman() (
+    local ctx tag rootless output
+    ctx="$(mktemp -d)" || exit 1
+    tag="localhost/devbox-smoke-${BASHPID}-${RANDOM}"
+    trap 'podman rmi "$tag" >/dev/null 2>&1 || true; rm -rf "$ctx"' EXIT
+    rootless="$(podman info --format '{{.Host.Security.Rootless}}')" || exit 1
+    [[ "$rootless" == "true" ]] || exit 1
+    printf '%s\n' \
+      'FROM docker.io/library/alpine:3.21' \
+      'RUN touch /owned && chown 12345:12345 /owned' \
+      'USER 12345:12345' \
+      'CMD ["id", "-u"]' >"${ctx}/Dockerfile" || exit 1
+    podman build -t "$tag" "$ctx" || exit 1
+    output="$(podman run --rm "$tag")" || exit 1
+    [[ "$output" == "12345" ]]
+  )
+  run_check "rootless podman build + run" smoke_podman
+else
+  echo "skipped (set SMOKE_PODMAN=1 and run with --privileged to enable)"
 fi
 
 echo
