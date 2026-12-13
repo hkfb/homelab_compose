@@ -27,6 +27,7 @@ run_check() {
 }
 
 echo "== toolchain versions =="
+run_check "zsh" zsh --version
 run_check "git" git --version
 run_check "git-lfs" git lfs version
 run_check "gh" gh --version

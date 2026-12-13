@@ -56,6 +56,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       tmux \
       traceroute \
       yq \
+      zsh \
  && ln -sf "$(command -v fdfind)" /usr/local/bin/fd \
  && rm -rf /var/lib/apt/lists/*
 
