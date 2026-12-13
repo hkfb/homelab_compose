@@ -1,0 +1,21 @@
+services:
+  forgejo:
+    image: codeberg.org/forgejo/forgejo:15.0.13
+    restart: unless-stopped
+    environment:
+      FORGEJO__database__DB_TYPE: sqlite3
+      FORGEJO__database__PATH: /data/gitea/forgejo.db
+      FORGEJO__server__DOMAIN: ${FORGEJO_DOMAIN:-forgejo}
+      FORGEJO__server__ROOT_URL: ${FORGEJO_ROOT_URL:-http://forgejo/}
+      FORGEJO__server__DISABLE_SSH: "true"
+      FORGEJO__service__DISABLE_REGISTRATION: "true"
+      FORGEJO__security__REVERSE_PROXY_TRUSTED_PROXIES: ${FORGEJO_TRUSTED_PROXIES:-127.0.0.0/8,::1/128}
+    volumes:
+      - forgejo_data:/data
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.forgejo.rule=Host(`${FORGEJO_DOMAIN:-forgejo}`)"
+      - "traefik.http.services.forgejo.loadbalancer.server.port=3000"
+
+volumes:
+  forgejo_data:
